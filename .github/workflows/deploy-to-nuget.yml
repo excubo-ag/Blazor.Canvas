@@ -7,10 +7,11 @@ env:
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build_and_deploy:
-    if: "contains(github.event.head_commit.message, '[deploy]')"
+    if: "github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[deploy]')"
     runs-on: ubuntu-latest
 
     steps:
