@@ -66,7 +66,7 @@ namespace Excubo.Blazor.Canvas.Contexts
         /// </summary>
         /// <returns>current value</returns>
         [Group(typeof(_JS), "getLineDash"), Group(typeof(_LineStyles))]
-        public ValueTask<double[]> GetLineDashAsync() => InvokeOnCtxAsync<double[]>(ctx + ".getLineDash");
+        public ValueTask<double[]> GetLineDashAsync() => InvokeOnCtxAsync<double[]>("getLineDash");
         /// <summary>
         /// Sets the current line dash pattern.
         /// </summary>
