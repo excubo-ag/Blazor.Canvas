@@ -22,7 +22,7 @@ window.Excubo.Canvas = window.Excubo.Canvas || {
                 case 'S': // Set
                     // the value op.v is set to the identifier op.i
                     // this cannot be a bulk operation, as we detect multiple consecutive set operations and only execute the last one (overrides anyway)
-                    ctx[op.i] = op.v;
+                    ctx[op.i] = op.i == 'currentTransform' ? DOMMatrix.fromMatrix(op.v) : op.v;
                     break;
                 case 'G': // Gradient/Pattern
                     // we generate a gradient (linear/radial) or pattern, which we have encoded in op.o1 ('L', 'R', or 'P'), and with args op.v and color stops / image in op.o2.
