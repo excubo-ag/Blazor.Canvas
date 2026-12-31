@@ -9,6 +9,7 @@ namespace Excubo.Blazor.Canvas
 
         public BlobCallback(Action<Blob> callback)
         {
+            ArgumentNullException.ThrowIfNull(callback);
             this.callback = callback;
             objRef = DotNetObjectReference.Create(this);
         }
@@ -23,9 +24,15 @@ namespace Excubo.Blazor.Canvas
         [JSInvokable("Callback")]
         public void InvokeCallback(IJSObjectReference jSBlob)
         {
-            var blob = new Blob(jSBlob);
-            callback.Invoke(blob);
-            Dispose();
+            try
+            {
+                var blob = jSBlob == null ? null : new Blob(jSBlob);
+                callback.Invoke(blob);
+            }
+            finally
+            {
+                Dispose();
+            }
         }
     }
 }
