@@ -10,7 +10,7 @@ window.Excubo.Canvas = window.Excubo.Canvas || {
     batch: (ctx, ops) => {
         ctx = window[`${ctx}`];
         // for variables in js-land, we need to decode them from path string to variable, e.g. "foo.bar" refers to window.foo.bar, hence we need to perform window['foo']['bar']
-        d = (e) => {
+        const d = (e) => {
             let o1 = window;
             for (let part of e.split('.')) {
                 o1 = o1[part];
