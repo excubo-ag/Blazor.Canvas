@@ -73,7 +73,11 @@ namespace Excubo.Blazor.Canvas.Contexts
         /// <param name="values"></param>
         /// <returns></returns>
         [Group(typeof(_JS), "transform"), Group(typeof(_Transformations))]
-        public ValueTask TransformAsync(DOMMatrix values) => InvokeOnCtxAsync("transform", values);
+        public ValueTask TransformAsync(DOMMatrix values)
+        {
+            ArgumentNullException.ThrowIfNull(values);
+            return TransformAsync(values.a, values.b, values.c, values.d, values.e, values.f);
+        }
         /// <summary>
         /// Multiplies the current transformation matrix with the matrix described by its arguments.
         /// </summary>
@@ -157,7 +161,11 @@ namespace Excubo.Blazor.Canvas.Contexts
         /// <param name="values"></param>
         /// <returns></returns>
         [Group(typeof(_JS), "transform"), Group(typeof(_Transformations))]
-        public ValueTask TransformAsync(DOMMatrix values) => InvokeOnCtxAsync("transform", values);
+        public ValueTask TransformAsync(DOMMatrix values)
+        {
+            ArgumentNullException.ThrowIfNull(values);
+            return TransformAsync(values.a, values.b, values.c, values.d, values.e, values.f);
+        }
         /// <summary>
         /// Multiplies the current transformation matrix with the matrix described by its arguments.
         /// </summary>
