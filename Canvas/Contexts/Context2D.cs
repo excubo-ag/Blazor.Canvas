@@ -33,10 +33,16 @@ namespace Excubo.Blazor.Canvas.Contexts
         private readonly string ctx;
         private readonly IJSRuntime js;
 
+        private bool disposed;
+
         public ValueTask DisposeAsync()
         {
+            if (disposed)
+            {
+                return ValueTask.CompletedTask;
+            }
+            disposed = true;
             return js.InvokeVoidAsync("Excubo.Canvas.batch", ctx, operations.Optimize());
-
         }
         internal Batch2D(string ctx, IJSRuntime js)
         {
