@@ -140,9 +140,13 @@ namespace Excubo.Blazor.Canvas
         }
         private static (string Id, string Command) BuildEvalCommand(ElementReference canvas, string type, string arguments = null)
         {
+            if (string.IsNullOrEmpty(canvas.Id))
+            {
+                throw new InvalidOperationException("Canvas ElementReference has not been initialized yet.");
+            }
             var query = $"document.querySelector('[_bl_{canvas.Id}=\"\"]')";
             var get = $"{query}.getContext('{type}'{(arguments == null ? "" : ", " + arguments)})";
-            var context_id = "ctx_" + canvas.Id.Replace('-', '_');
+            var context_id = "ctx_" + Guid.NewGuid().ToString().Replace('-', '_');
             var lhs = $"window.{context_id}";
             var assignment = $"{lhs} = {get}";
             return (Id: context_id, Command: assignment);
