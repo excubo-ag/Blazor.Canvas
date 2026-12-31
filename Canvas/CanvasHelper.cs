@@ -86,35 +86,21 @@ namespace Excubo.Blazor.Canvas
             return new Context2D(context_id, js);
         }
         [Obsolete("Sorry, not yet implemented")]
-        public static async Task<ContextImageBitmapRendering> GetContextImageBitmapRenderingAsync(this IJSRuntime js, ElementReference canvas)
+        public static Task<ContextImageBitmapRendering> GetContextImageBitmapRenderingAsync(this IJSRuntime js, ElementReference canvas)
         {
-            throw new NotImplementedException("Sorry, not yet implemented");
-            await LoadExcuboCanvasCodeAsync(js);
-            var (context_id, command) = BuildEvalCommand(canvas, "bitmaprenderer");
-            await js.InvokeVoidAsync("eval", command);
-            return new ContextImageBitmapRendering(context_id, js);
+            return Task.FromException<ContextImageBitmapRendering>(new NotImplementedException("Sorry, not yet implemented"));
         }
         [Obsolete("Sorry, not yet implemented")]
-        public static async Task<ContextWebGL> GetContextWebGLAsync(this IJSRuntime js, ElementReference canvas,
+        public static Task<ContextWebGL> GetContextWebGLAsync(this IJSRuntime js, ElementReference canvas,
             bool alpha = true, bool desynchronized = false, bool antialias = false, bool depth = false, bool fail_if_major_performance_caveat = false,
             PowerPreference power_preference = PowerPreference.Default, bool premultiplied_alpha = false, bool preserve_drawing_buffer = false, bool stencil = false)
         {
-            throw new NotImplementedException("Sorry, not yet implemented");
-            await LoadExcuboCanvasCodeAsync(js);
-            var arguments = PrepareArguments(alpha, desynchronized, antialias, depth, fail_if_major_performance_caveat,
-                power_preference, premultiplied_alpha, preserve_drawing_buffer, stencil);
-            var (context_id, command) = BuildEvalCommand(canvas, "webgl", arguments);
-            await js.InvokeVoidAsync("eval", command);
-            return new ContextWebGL(context_id, js);
+            return Task.FromException<ContextWebGL>(new NotImplementedException("Sorry, not yet implemented"));
         }
         [Obsolete("Sorry, not yet implemented")]
-        public static async Task<ContextWebGL2> GetContextWebGL2Async(this IJSRuntime js, ElementReference canvas)
+        public static Task<ContextWebGL2> GetContextWebGL2Async(this IJSRuntime js, ElementReference canvas)
         {
-            throw new NotImplementedException("Sorry, not yet implemented");
-            await LoadExcuboCanvasCodeAsync(js);
-            var (context_id, command) = BuildEvalCommand(canvas, "webgl2");
-            await js.InvokeVoidAsync("eval", command);
-            return new ContextWebGL2(context_id, js);
+            return Task.FromException<ContextWebGL2>(new NotImplementedException("Sorry, not yet implemented"));
         }
         private static string PrepareArguments(bool alpha, bool desynchronized)
         {
