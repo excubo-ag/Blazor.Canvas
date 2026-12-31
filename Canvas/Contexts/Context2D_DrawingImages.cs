@@ -18,7 +18,7 @@ namespace Excubo.Blazor.Canvas.Contexts
         /// <param name="dy">The y-axis coordinate in the destination canvas at which to place the top-left corner of the source image.</param>
         /// <returns></returns>
         [Group(typeof(_JS), "drawImage"), Group(typeof(_DrawingImages))]
-        public ValueTask DrawImageAsync(string image, double dx, double dy) => InvokeEvalAsync($"let image_data = {image}; {ctx}.drawImage(image_data, {dx.ToInvariantString()}, {dy.ToInvariantString()})");
+        public ValueTask DrawImageAsync(string image, double dx, double dy) => InvokeEvalAsync($"{ctx}.drawImage({image}, {dx.ToInvariantString()}, {dy.ToInvariantString()})");
         /// <summary>
         /// Draws the specified image. This method is available in multiple formats, providing a great deal of flexibility in its use.
         /// </summary>
@@ -29,7 +29,7 @@ namespace Excubo.Blazor.Canvas.Contexts
         /// <param name="dheight">The height to draw the image in the destination canvas. This allows scaling of the drawn image. If not specified, the image is not scaled in height when drawn.</param>
         /// <returns></returns>
         [Group(typeof(_JS), "drawImage"), Group(typeof(_DrawingImages))]
-        public ValueTask DrawImageAsync(string image, double dx, double dy, double dwidth, double dheight) => InvokeEvalAsync($"let image_data = {image}; {ctx}.drawImage(image_data, {dx.ToInvariantString()}, {dy.ToInvariantString()}, {dwidth.ToInvariantString()}, {dheight.ToInvariantString()})");
+        public ValueTask DrawImageAsync(string image, double dx, double dy, double dwidth, double dheight) => InvokeEvalAsync($"{ctx}.drawImage({image}, {dx.ToInvariantString()}, {dy.ToInvariantString()}, {dwidth.ToInvariantString()}, {dheight.ToInvariantString()})");
 
         /// <summary>
         /// Draws the specified image. This method is available in multiple formats, providing a great deal of flexibility in its use.
@@ -45,7 +45,7 @@ namespace Excubo.Blazor.Canvas.Contexts
         /// <param name="dheight">The height to draw the image in the destination canvas. This allows scaling of the drawn image. If not specified, the image is not scaled in height when drawn.</param>
         /// <returns></returns>
         [Group(typeof(_JS), "drawImage"), Group(typeof(_DrawingImages))]
-        public ValueTask DrawImageAsync(string image, double sx, double sy, double swidth, double sheight, double dx, double dy, double dwidth, double dheight) => InvokeEvalAsync($"let image_data = {image}; {ctx}.drawImage(image_data, {sx.ToInvariantString()}, {sy.ToInvariantString()}, {swidth.ToInvariantString()}, {sheight.ToInvariantString()}, {dx.ToInvariantString()}, {dy.ToInvariantString()}, {dwidth.ToInvariantString()}, {dheight.ToInvariantString()})");
+        public ValueTask DrawImageAsync(string image, double sx, double sy, double swidth, double sheight, double dx, double dy, double dwidth, double dheight) => InvokeEvalAsync($"{ctx}.drawImage({image}, {sx.ToInvariantString()}, {sy.ToInvariantString()}, {swidth.ToInvariantString()}, {sheight.ToInvariantString()}, {dx.ToInvariantString()}, {dy.ToInvariantString()}, {dwidth.ToInvariantString()}, {dheight.ToInvariantString()})");
     }
     public partial class Batch2D
     {
