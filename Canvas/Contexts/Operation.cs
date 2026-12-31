@@ -82,10 +82,15 @@ namespace Excubo.Blazor.Canvas.Contexts
                             }
                             else
                             {
-                                current_operation.B = true;
-                                current_operation.Value = new List<object> { current_operation.Value, operation.Value };
-                                current_operation.Object1 = new List<object> { current_operation.Object1, operation.Object1 };
-                                current_operation.Object2 = new List<object> { current_operation.Object2, operation.Object2 };
+                                current_operation = new Operation
+                                {
+                                    Type = current_operation.Type,
+                                    Identifier = current_operation.Identifier,
+                                    B = true,
+                                    Value = new List<object> { current_operation.Value, operation.Value },
+                                    Object1 = new List<object> { current_operation.Object1, operation.Object1 },
+                                    Object2 = new List<object> { current_operation.Object2, operation.Object2 }
+                                };
                             }
                         }
                     }
