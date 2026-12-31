@@ -12,7 +12,7 @@ namespace Excubo.Blazor.Canvas
         public static ValueTask<string> ToDataURLAsync(this IJSRuntime js, ElementReference canvas, string type = "image/png", double? encoderOptions = null)
         {
             var query = $"document.querySelector('[_bl_{canvas.Id}=\"\"]')";
-            var get = $"{query}.toDataURL('{type}'{(encoderOptions == null ? "" : ", " + encoderOptions.Value)})";
+            var get = $"{query}.toDataURL({System.Text.Json.JsonSerializer.Serialize(type)}{(encoderOptions == null ? "" : ", " + encoderOptions.Value.ToInvariantString())})";
             return js.InvokeAsync<string>("eval", get);
         }
         /// <summary>
