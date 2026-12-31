@@ -26,16 +26,26 @@ namespace Excubo.Blazor.Canvas
         /// <returns></returns>
         public static async Task ToBlobAsync(this IJSRuntime js, ElementReference canvas, Action<Blob> callback, string type = "image/png", double? quality = null)
         {
+            ArgumentNullException.ThrowIfNull(callback);
             if (js is not IJSInProcessRuntime)
             {
                 throw new PlatformNotSupportedException("ToBlobAsync is not supported for Blazor Server");
             }
             var query = $"document.querySelector('[_bl_{canvas.Id}=\"\"]')";
-            var toBlob = $"{query}.toBlob((blob)=>{{blobCallback.objRef.invokeMethodAsync('Callback', DotNet.createJSObjectReference(blob));}},'{type}'{(quality == null ? "" : ", " + quality.Value)});";
+            var qualityArg = quality == null ? "" : ", " + quality.Value.ToInvariantString();
             var blobCallback = new BlobCallback(callback);
-            var jsBlobCallback = await js.InvokeAsync<IJSObjectReference>("eval", "var blobCallback = {}; blobCallback;");
-            await js.InvokeVoidAsync("Object.assign", jsBlobCallback, blobCallback);
-            await js.InvokeVoidAsync("eval", toBlob);
+            try
+            {
+                await using var jsRunner = await js.InvokeAsync<IJSObjectReference>(
+                    "eval",
+                    $"({{ run: (cb) => {query}.toBlob((blob) => cb.invokeMethodAsync('Callback', blob ? DotNet.createJSObjectReference(blob) : null), {System.Text.Json.JsonSerializer.Serialize(type)}{qualityArg}) }})");
+                await jsRunner.InvokeVoidAsync("run", blobCallback.objRef);
+            }
+            catch
+            {
+                blobCallback.Dispose();
+                throw;
+            }
         }
         /// <summary>
         /// Creates a callback for getting a Blob from a given canvas.
@@ -48,16 +58,26 @@ namespace Excubo.Blazor.Canvas
         /// <returns></returns>
         public static async Task ToBlobAsync(this IJSRuntime js, ElementReference canvas, Func<Blob, Task> callback, string type = "image/png", double? quality = null)
         {
+            ArgumentNullException.ThrowIfNull(callback);
             if (js is not IJSInProcessRuntime)
             {
                 throw new PlatformNotSupportedException("ToBlobAsync is not supported for Blazor Server");
             }
             var query = $"document.querySelector('[_bl_{canvas.Id}=\"\"]')";
-            var toBlob = $"{query}.toBlob((blob)=>{{blobCallback.objRef.invokeMethodAsync('Callback', DotNet.createJSObjectReference(blob));}},'{type}'{(quality == null ? "" : ", " + quality.Value)});";
+            var qualityArg = quality == null ? "" : ", " + quality.Value.ToInvariantString();
             var blobCallback = new BlobTaskCallback(callback);
-            var jsBlobCallback = await js.InvokeAsync<IJSObjectReference>("eval", "var blobCallback = {}; blobCallback;");
-            await js.InvokeVoidAsync("Object.assign", jsBlobCallback, blobCallback);
-            await js.InvokeVoidAsync("eval", toBlob);
+            try
+            {
+                await using var jsRunner = await js.InvokeAsync<IJSObjectReference>(
+                    "eval",
+                    $"({{ run: (cb) => {query}.toBlob((blob) => cb.invokeMethodAsync('Callback', blob ? DotNet.createJSObjectReference(blob) : null), {System.Text.Json.JsonSerializer.Serialize(type)}{qualityArg}) }})");
+                await jsRunner.InvokeVoidAsync("run", blobCallback.objRef);
+            }
+            catch
+            {
+                blobCallback.Dispose();
+                throw;
+            }
         }
         /// <summary>
         /// Returns a 2D context for a given canvas.
