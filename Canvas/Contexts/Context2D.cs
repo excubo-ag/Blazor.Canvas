@@ -68,6 +68,7 @@ namespace Excubo.Blazor.Canvas.Contexts
 
         private async ValueTask SetAsync(string identifier, DOMMatrix value)
         {
+            ArgumentNullException.ThrowIfNull(value);
             operations.Add(new Operation { Type = OperationType.Set, Identifier = identifier, Value = value });
         }
 

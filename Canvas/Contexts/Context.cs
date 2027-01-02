@@ -24,7 +24,11 @@ namespace Excubo.Blazor.Canvas.Contexts
         protected ValueTask SetAsync(string field, string value) => InvokeEvalAsync(field, JsonSerializer.Serialize(value));
         protected ValueTask SetAsync(string field, bool value) => InvokeEvalAsync(field, value.ToString().ToLowerInvariant());
         protected ValueTask SetAsync(string field, double value) => InvokeEvalAsync(field, value.ToInvariantString());
-        protected ValueTask SetAsync(string field, DOMMatrix value) => InvokeEvalAsync(field, JsonSerializer.Serialize(value));
+        protected ValueTask SetAsync(string field, DOMMatrix value)
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            return InvokeEvalAsync(field, $"DOMMatrix.fromMatrix({JsonSerializer.Serialize(value)})");
+        }
         protected ValueTask SetAsync<TEnum>(string field, TEnum value) where TEnum : Enum => SetAsync(field, value.ToJsEnumValue());
         protected ValueTask<string> GetStringAsync(string field) => js.InvokeAsync<string>("eval", ctx + "." + field);
         protected ValueTask<bool> GetBoolAsync(string field) => js.InvokeAsync<bool>("eval", ctx + "." + field);
