@@ -2,6 +2,7 @@
 using Microsoft.JSInterop;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Excubo.Blazor.Canvas.Contexts
@@ -14,14 +15,8 @@ namespace Excubo.Blazor.Canvas.Contexts
         public partial struct _JS : IContext2DWithoutGetters.I_JS { }
         internal Context2D(string ctx, IJSRuntime js) : base(ctx, js) { }
         [Obsolete("Use the synchronous call CreateBatch instead")]
-        public Task<Batch2D> CreateBatchAsync()
-        {
-            return Task.FromResult(CreateBatch());
-        }
-        public Batch2D CreateBatch()
-        {
-            return new Batch2D(ctx, js);
-        }
+        public Task<Batch2D> CreateBatchAsync() => Task.FromResult(CreateBatch());
+        public Batch2D CreateBatch() => new Batch2D(ctx, js);
     }
     public partial class Batch2D : IAsyncDisposable, IContext2DWithoutGetters
     {
@@ -32,7 +27,6 @@ namespace Excubo.Blazor.Canvas.Contexts
         private readonly List<Operation> operations = new();
         private readonly string ctx;
         private readonly IJSRuntime js;
-
         private bool disposed;
 
         public ValueTask DisposeAsync()
@@ -50,70 +44,23 @@ namespace Excubo.Blazor.Canvas.Contexts
             this.js = js;
         }
 
-#pragma warning disable CS1998 // Async method lacks 'await' operators and will run synchronously
-        private async ValueTask SetAsync(string identifier, string value)
+        private ValueTask Add(OperationType type, string identifier, object value = null, object object1 = null, object object2 = null)
         {
-            operations.Add(new Operation { Type = OperationType.Set, Identifier = identifier, Value = value });
+            operations.Add(new Operation { Type = type, Identifier = identifier, Value = value, Object1 = object1, Object2 = object2 });
+            return ValueTask.CompletedTask;
         }
-
-        private async ValueTask SetAsync(string identifier, bool value)
-        {
-            operations.Add(new Operation { Type = OperationType.Set, Identifier = identifier, Value = value });
-        }
-
-        private async ValueTask SetAsync(string identifier, double value)
-        {
-            operations.Add(new Operation { Type = OperationType.Set, Identifier = identifier, Value = value });
-        }
-
-        private async ValueTask SetAsync(string identifier, DOMMatrix value)
-        {
-            ArgumentNullException.ThrowIfNull(value);
-            operations.Add(new Operation { Type = OperationType.Set, Identifier = identifier, Value = value });
-        }
-
-        private async ValueTask SetAsync<TEnum>(string identifier, TEnum value) where TEnum : Enum
-        {
-            operations.Add(new Operation { Type = OperationType.Set, Identifier = identifier, Value = value.ToJsEnumValue() });
-        }
-        private async ValueTask InvokeOnCtxAsync(string identifier)
-        {
-            operations.Add(new Operation { Type = OperationType.Invocation, Identifier = identifier, Value = null });
-        }
-        private async ValueTask InvokeOnCtxAsync<TEnum>(string identifier, TEnum value) where TEnum : Enum
-        {
-            operations.Add(new Operation { Type = OperationType.Invocation, Identifier = identifier, Value = value.ToJsEnumValue() });
-        }
-        private async ValueTask InvokeOnCtxAsync(string identifier, params object[] values)
-        {
-            operations.Add(new Operation { Type = OperationType.Invocation, Identifier = identifier, Value = values });
-        }
-        private async ValueTask InvokeEvalAsync(string identifier, string @object, params object[] values)
-        {
-            operations.Add(new Operation { Type = OperationType.Complex, Identifier = identifier, Object1 = @object, Value = values });
-        }
-        private async ValueTask InvokeEvalAsync2(string identifier, string object1, string object2, params object[] values)
-        {
-            operations.Add(new Operation { Type = OperationType.Complex, Identifier = identifier, Object1 = object1, Object2 = object2, Value = values });
-        }
-        private enum Gradient
-        {
-            Linear,
-            Radial
-        }
-        private class ColorStop
-        {
-            public double Offset { get; set; }
-            public string Color { get; set; }
-        }
-        private async ValueTask GradientAsync(string identifier, Gradient gradient, ColorStop[] color_stops, params double[] values)
-        {
-            operations.Add(new Operation { Type = OperationType.GradientOrPattern, Identifier = identifier, Object1 = gradient == Gradient.Linear ? "L" : "R", Object2 = color_stops, Value = values });
-        }
-        private async ValueTask PatternAsync(string identifier, string image, string value)
-        {
-            operations.Add(new Operation { Type = OperationType.GradientOrPattern, Identifier = identifier, Object1 = "P", Object2 = image, Value = value });
-        }
-#pragma warning restore CS1998 // Async method lacks 'await' operators and will run synchronously
+        private ValueTask SetAsync(string identifier, object value) => Add(OperationType.Set, identifier, value);
+        private ValueTask SetAsync(string identifier, DOMMatrix value)
+            => value == null ? ValueTask.FromException(new ArgumentNullException(nameof(value))) : Add(OperationType.Set, identifier, value);
+        private ValueTask SetAsync<TEnum>(string identifier, TEnum value) where TEnum : Enum => Add(OperationType.Set, identifier, value.ToJsEnumValue());
+        private ValueTask InvokeOnCtxAsync(string identifier) => Add(OperationType.Invocation, identifier);
+        private ValueTask InvokeOnCtxAsync<TEnum>(string identifier, TEnum value) where TEnum : Enum => Add(OperationType.Invocation, identifier, value.ToJsEnumValue());
+        private ValueTask InvokeOnCtxAsync(string identifier, params object[] values) => Add(OperationType.Invocation, identifier, values);
+        private ValueTask InvokeEvalAsync(string identifier, string @object, params object[] values) => Add(OperationType.Complex, identifier, values, @object);
+        private ValueTask InvokeEvalAsync2(string identifier, string object1, string object2, params object[] values) => Add(OperationType.Complex, identifier, values, object1, object2);
+        private ValueTask GradientAsync(string identifier, string kind, (double Offset, string Color)[] color_stops, params double[] values)
+            => Add(OperationType.GradientOrPattern, identifier, values, kind, color_stops.Select(cs => new { cs.Offset, cs.Color }).ToArray());
+        private ValueTask PatternAsync(string identifier, string image, string value)
+            => Add(OperationType.GradientOrPattern, identifier, value, "P", image);
     }
 }

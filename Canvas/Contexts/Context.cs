@@ -37,9 +37,7 @@ namespace Excubo.Blazor.Canvas.Contexts
         protected async ValueTask<TEnum> GetAsync<TEnum>(string field) where TEnum : Enum
         {
             var value = await GetStringAsync(field);
-            var match = Enum.GetValues(typeof(TEnum)).Cast<TEnum>().FirstOrDefault(v => v.ToJsEnumValue() == value);
-            return match == null ? default : match;
-
+            return Enum.GetValues(typeof(TEnum)).Cast<TEnum>().FirstOrDefault(v => v.ToJsEnumValue() == value);
         }
         public ValueTask DisposeAsync() => js.InvokeVoidAsync("eval", $"delete window.{ctx}");
     }

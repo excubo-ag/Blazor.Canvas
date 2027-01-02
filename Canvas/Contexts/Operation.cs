@@ -42,68 +42,46 @@ namespace Excubo.Blazor.Canvas.Contexts
     {
         public static IEnumerable<Operation> Optimize(this List<Operation> operations)
         {
-            Operation current_operation = null;
+            Operation current = null;
             foreach (var operation in operations)
             {
-                if (current_operation == null)
+                if (current == null)
                 {
-                    current_operation = operation;
+                    current = operation;
+                    continue;
+                }
+                if (current.Type != operation.Type || current.Identifier != operation.Identifier)
+                {
+                    yield return current;
+                    current = operation;
+                    continue;
+                }
+                if (current.Type is OperationType.Set or OperationType.GradientOrPattern)
+                {
+                    current = operation;
+                }
+                else if (current.B)
+                {
+                    (current.Value as List<object>)?.Add(operation.Value);
+                    (current.Object1 as List<object>)?.Add(operation.Object1);
+                    (current.Object2 as List<object>)?.Add(operation.Object2);
                 }
                 else
                 {
-                    // let's see whether the current operation and next operation are of same type and identifier
-                    if (current_operation.Type == operation.Type && current_operation.Identifier == operation.Identifier)
+                    current = new Operation
                     {
-                        // this is a potentially improvable situation: we make this a bulk operation!
-                        if (current_operation.Type == OperationType.Set
-                            || current_operation.Type == OperationType.GradientOrPattern)
-                        {
-                            // this is a bulk op that actually just overrides the last op. We can therefore simply ignore the last op
-                            current_operation = operation;
-                        }
-                        else
-                        {
-                            // this is a true bulk op
-                            if (current_operation.B)
-                            {
-                                // this is already a bulk op.
-                                if (current_operation.Value is List<object> values)
-                                {
-                                    values.Add(operation.Value);
-                                }
-                                if (current_operation.Object1 is List<object> object1s)
-                                {
-                                    object1s.Add(operation.Object1);
-                                }
-                                if (current_operation.Object2 is List<object> object2s)
-                                {
-                                    object2s.Add(operation.Object2);
-                                }
-                            }
-                            else
-                            {
-                                current_operation = new Operation
-                                {
-                                    Type = current_operation.Type,
-                                    Identifier = current_operation.Identifier,
-                                    B = true,
-                                    Value = new List<object> { current_operation.Value, operation.Value },
-                                    Object1 = new List<object> { current_operation.Object1, operation.Object1 },
-                                    Object2 = new List<object> { current_operation.Object2, operation.Object2 }
-                                };
-                            }
-                        }
-                    }
-                    else
-                    {
-                        yield return current_operation;
-                        current_operation = operation;
-                    }
+                        Type = current.Type,
+                        Identifier = current.Identifier,
+                        B = true,
+                        Value = new List<object> { current.Value, operation.Value },
+                        Object1 = new List<object> { current.Object1, operation.Object1 },
+                        Object2 = new List<object> { current.Object2, operation.Object2 }
+                    };
                 }
             }
-            if (current_operation != null)
+            if (current != null)
             {
-                yield return current_operation;
+                yield return current;
             }
         }
     }

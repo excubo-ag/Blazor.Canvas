@@ -6,7 +6,8 @@ namespace Excubo.Blazor.Canvas
 {
     internal class BlobTaskCallback : IDisposable
     {
-        private Func<Blob, Task> callback { get; set; }
+        private readonly Func<Blob, Task> callback;
+        public DotNetObjectReference<BlobTaskCallback> objRef { get; }
 
         public BlobTaskCallback(Func<Blob, Task> callback)
         {
@@ -15,20 +16,14 @@ namespace Excubo.Blazor.Canvas
             objRef = DotNetObjectReference.Create(this);
         }
 
-        public DotNetObjectReference<BlobTaskCallback> objRef { get; init; }
-
-        public void Dispose()
-        {
-            objRef.Dispose();
-        }
+        public void Dispose() => objRef.Dispose();
 
         [JSInvokable("Callback")]
         public async Task InvokeCallback(IJSObjectReference jSBlob)
         {
             try
             {
-                var blob = jSBlob == null ? null : new Blob(jSBlob);
-                await callback.Invoke(blob);
+                await callback(jSBlob == null ? null : new Blob(jSBlob));
             }
             finally
             {
